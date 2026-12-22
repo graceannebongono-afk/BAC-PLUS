@@ -1,0 +1,46 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BAC PLUS Guinée</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b6b45">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--fg:#17211d;--a:#0b6b45;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#101513;--card:#1b231f;--fg:#e8efeb;--a:#3fbf8a}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;background:#0b6b45;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header a{color:#fff;text-decoration:none;margin-right:16px}
+main{max-width:720px;margin:auto;padding:12px}
+.c{display:block;background:var(--card);border-radius:10px;padding:12px;margin:8px 0;color:inherit;text-decoration:none}
+input,button{font:inherit;padding:11px;border-radius:8px;border:1px solid var(--a);box-sizing:border-box}
+input{width:100%}button{background:var(--card);color:var(--fg);margin:6px 6px 6px 0}.p{background:var(--a);color:#fff}
+img{width:100%;display:block;background:#fff}
+.st li{margin:8px 0}.fig{display:block;width:100%;max-width:340px;margin:12px auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border:1px solid #888;padding:4px}
+</style></head><body>
+<header><b>BAC PLUS Guinée</b> · Aldéhydes et cétones<br><a href="#">Exercices</a><a href="#outils">Boîte à outils</a></header>
+<main id="m"></main>
+<script src="data.js"></script>
+<script>
+const m=document.getElementById('m');let done={},q='';
+try{done=JSON.parse(localStorage.getItem('done'))||{}}catch(e){}
+const pics=a=>'<div class="c">'+a.map(s=>`<img src="${s}" alt="Page de l’exercice">`).join('')+'</div>';
+function list(){
+ const l=DATA.ex.filter(x=>(x.n+' '+x.t).toLowerCase().includes(q.toLowerCase()));
+ document.getElementById('l').innerHTML=l.map(x=>`<a class="c" href="#${x.n}">${done[x.n]?'✅ ':''}<b>${x.n}.</b> ${x.t}</a>`).join('')||'<p>Aucun résultat.</p>';
+}
+function show(){
+ const h=location.hash.slice(1),x=DATA.ex.find(e=>e.n==h);
+ if(x){
+  m.innerHTML=`<h2>Exercice ${x.n}</h2><p>${x.t}</p>${x.h?x.h:x.e.length?pics(x.e):'<p class="c">⚠️ Énoncé absent des fichiers sources. Il sera ajouté prochainement.</p>'}
+  <button class="p" id="v">Voir le corrigé</button><button id="d"></button><div id="s" hidden>${pics(x.c).replaceAll('<img','<img loading="lazy"')}</div>
+  <p>${x.n>1?`<a class="c" href="#${x.n-1}">← Précédent</a>`:''}${x.n<100?`<a class="c" href="#${x.n+1}">Suivant →</a>`:''}</p>`;
+  v.onclick=()=>{s.hidden=!s.hidden;v.textContent=s.hidden?'Voir le corrigé':'Masquer le corrigé'};
+  const lab=()=>d.textContent=done[x.n]?'✅ Terminé':'Marquer comme terminé';lab();
+  d.onclick=()=>{done[x.n]=!done[x.n];try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}lab()};
+ }else if(h==='outils'){
+  m.innerHTML=DATA.outils.map(o=>`<div class="c"><b>${o[0]}</b><p>${o[1]}</p></div>`).join('');
+ }else{
+  m.innerHTML=`<p>${Object.values(done).filter(Boolean).length} / 100 terminés</p><input id="i" type="search" placeholder="Rechercher un titre ou un numéro"><div id="l"></div>`;
+  i.value=q;i.oninput=()=>{q=i.value;list()};list();
+ }
+ scrollTo(0,0);
+}
+onhashchange=show;show();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
